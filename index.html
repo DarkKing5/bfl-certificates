@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор сертификатов · Blockchain &amp; Fintech Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEEEA;--panel:#fff;--stage-bg:#E4E7E2;--ink:#1B2238;--ink2:#4A5266;--muted:#9AA0AE;--line:#E4E6E0;--line2:#F0F1ED;--lime:#C9F03A;--lime2:#D9F46B;--navy:#16204A;--tint:rgba(201,240,58,.22);--ease:cubic-bezier(.23,1,.32,1);}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:340px 1fr 332px;height:100vh}
+.col{min-height:0;display:flex;flex-direction:column}
+.sidebar{background:var(--panel);border-right:1px solid var(--line)}
+.editor{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto}
+
+.brand{display:flex;align-items:center;gap:12px;padding:22px 20px 14px}
+.brand img{height:28px}
+.brand .bt{font-size:12.5px;color:var(--ink2);line-height:1.25}
+.brand .bt b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+.search{position:relative;padding:4px 16px 12px}
+.search svg{position:absolute;left:30px;top:13px;width:17px;height:17px;color:var(--muted)}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px 0 40px;font:inherit;font-size:14.5px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.search input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,32,74,.10)}
+.list{flex:1;overflow-y:auto;padding:2px 10px 12px}
+.ghead{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+.phead{font-size:12.5px;font-weight:500;color:var(--ink2);padding:7px 12px 3px;display:flex;justify-content:space-between}
+.phead .cnt{font-family:'Space Mono';font-size:11px;color:var(--muted)}
+.person{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;cursor:pointer;font-size:14px;color:var(--ink);transition:background .12s}
+.person:hover{background:var(--line2)}
+.person.active{background:var(--tint);font-weight:500}
+.person .pi{width:23px;height:23px;border-radius:50%;background:var(--bg);color:var(--ink2);font-size:10.5px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.person.active .pi{background:var(--navy);color:#fff}
+.empty-list{padding:26px 16px;color:var(--muted);font-size:14px;text-align:center}
+.sfoot{border-top:1px solid var(--line);padding:13px 16px;display:flex;flex-direction:column;gap:9px}
+.sfoot .stat{font-size:13px;color:var(--ink2)}.sfoot .stat b{color:var(--ink);font-weight:500}
+
+.stagewrap{flex:1;display:flex;align-items:center;justify-content:center;background:var(--stage-bg);padding:30px;overflow:hidden}
+.previewbox{position:relative;box-shadow:0 18px 50px rgba(20,28,46,.16);border-radius:6px;overflow:hidden;transition:opacity .18s var(--ease)}
+.previewbox.swap{opacity:0}
+
+.editor{padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+.efield label{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.efield input,.efield textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 12px;font:inherit;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;resize:vertical}
+.efield input:focus,.efield textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,32,74,.10);background:#fff}
+.efield textarea{min-height:54px;line-height:1.4}
+.efield+.efield{margin-top:11px}
+.ehead{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);padding-bottom:2px}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.themes button{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 8px;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer;text-align:left;transition:transform .14s var(--ease),border-color .15s,background .15s}
+.themes button:hover{background:var(--bg)}
+.themes button:active{transform:scale(.97)}
+.themes button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:none;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--ink2);padding:8px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(20,28,46,.08)}
+.btn{height:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .14s var(--ease),background .15s}
+.btn svg{width:17px;height:17px}.btn:hover{background:var(--bg)}.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:#16203F;font-weight:700}
+.btn.primary:hover{background:var(--lime2)}
+.btn.ghost{background:transparent;font-weight:500;color:var(--ink2)}
+.btn.sm{height:38px;font-size:13px}
+.divider{height:1px;background:var(--line);margin:2px 0}
+
+.overlay{position:fixed;inset:0;background:rgba(23,30,48,.55);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(3px)}
+.overlay.on{display:flex}
+.card{background:var(--panel);border-radius:16px;padding:30px 34px;width:380px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.card h3{font-size:17px;font-weight:500;margin-bottom:6px}.card p{font-size:13.5px;color:var(--ink2);margin-bottom:18px}
+.bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s linear}
+.card .num{font-family:'Space Mono';font-size:13px;color:var(--ink2);margin-top:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s var(--ease);z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== certificate stage ===== */
+.stage{width:1280px;height:905px;position:relative;overflow:hidden;font-family:'Space Grotesk',sans-serif;transform-origin:top left}
+.serif{font-family:'Fraunces',serif}.cor{font-family:'Cormorant Garamond',serif}.mono{font-family:'Space Mono',monospace}
+.eyebrow{text-transform:uppercase;letter-spacing:.3em;font-weight:500}
+.stage .qr canvas,.stage .qr img{display:block}.stage img.logo{display:block}.wm{position:absolute;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="col sidebar">
+    <div class="brand"><img id="brandLogo" alt=""><div class="bt"><b>Генератор сертификатов</b>Blockchain &amp; Fintech Lab</div></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="search" type="text" placeholder="Поиск по имени…" autocomplete="off"></div>
+    <div class="list" id="list"></div>
+    <div class="sfoot">
+      <div class="stat"><b id="total">0</b> участников · <span id="progs">0</span> программ</div>
+      <button class="btn ghost sm" id="btnExcel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0-12l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Загрузить Excel</button>
+      <input id="excel" type="file" accept=".xlsx,.xls,.csv" hidden>
+      <button class="btn primary" id="btnAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Скачать все · ZIP</button>
+    </div>
+  </aside>
+
+  <main class="col main">
+    <div class="stagewrap"><div class="previewbox" id="previewbox"><div class="stage" id="cert"></div></div></div>
+  </main>
+
+  <aside class="col editor">
+    <div class="ehead">Данные сертификата</div>
+    <div>
+      <div class="efield"><label>Имя участника</label><input id="f_name"></div>
+      <div class="efield"><label>Описание (за что)</label><textarea id="f_phrase"></textarea></div>
+      <div class="efield"><label>Дата</label><input id="f_date" placeholder="8 ноября 2025"></div>
+      <div class="efield"><label>Подписант</label><input id="f_sig"></div>
+      <div class="efield"><label>Должность</label><input id="f_title"></div>
+      <div class="efield"><label>Номер сертификата</label><input id="f_id"></div>
+    </div>
+    <button class="btn ghost sm" id="btnClear">Чистый бланк</button>
+    <div class="divider"></div>
+    <div class="ehead">Шаблон</div>
+    <div class="themes" id="themes"></div>
+    <div class="ehead">Формат</div>
+    <div class="seg" id="fmt"><button data-fmt="pdf" class="on">PDF</button><button data-fmt="png">PNG</button><button data-fmt="jpeg">JPEG</button></div>
+    <button class="btn primary" id="btnOne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Скачать сертификат</button>
+  </aside>
+</div>
+
+<div id="exportHost" style="position:fixed;left:-99999px;top:0"><div class="stage" id="exportStage"></div></div>
+<div class="overlay" id="overlay"><div class="card"><h3>Готовлю сертификаты</h3><p>Не закрывай вкладку — собираю архив с папками.</p><div class="bar"><i id="barfill"></i></div><div class="num" id="barnum">0 / 0</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="logos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var SITE="";
+var THEMES=[["1","Navy Panel"],["2","Classic"],["3","Ribbon"],["4","Editorial"],["5","Medallion"],["6","Cyber"],["7","Lime Band"],["8","Diagonal"]];
+var ST={name:"",phrase:"",date:"",sig:"Blockchain & Fintech Lab",title:"Руководитель программы",id:"",theme:"5"};
+var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function sani(s){return String(s).replace(/[\\/:*?"<>|]/g,"_").replace(/\s+/g," ").trim()}
+function makeId(prog,idx){return "NUI-"+prog.code+"-"+prog.year+"-"+String(idx+1).padStart(3,"0")}
+function urlFor(id){return SITE+"verify.html?id="+encodeURIComponent(id)}
+
+function img(s,h){return '<img class="logo" src="'+s+'" style="height:'+h+'px">'}
+function star(cx,cy,R,fill){var r=R*0.382,p=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rad=i%2?r:R;p.push((cx+rad*Math.cos(a)).toFixed(1)+','+(cy+rad*Math.sin(a)).toFixed(1));}return '<polygon points="'+p.join(' ')+'" fill="'+fill+'"/>'}
+var SUID=0;
+function seal(ring,acc,ink,sub){SUID++;var id="sp"+SUID;return '<svg width="122" height="122" viewBox="0 0 122 122"><defs><path id="'+id+'" d="M61,61 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" fill="none"/></defs><circle cx="61" cy="61" r="58" fill="none" stroke="'+ring+'" stroke-width="1.5"/><circle cx="61" cy="61" r="35" fill="none" stroke="'+acc+'" stroke-width="2"/><circle cx="61" cy="61" r="31" fill="none" stroke="'+ring+'" stroke-width="0.7"/><text font-family="Space Grotesk" font-size="8.4" font-weight="500" letter-spacing="1.7" fill="'+ink+'"><textPath href="#'+id+'" startOffset="3%">BLOCKCHAIN &amp; FINTECH LAB · NU IMPACT ·</textPath></text>'+star(61,55,14,acc)+'<text x="61" y="80" text-anchor="middle" font-family="Space Mono" font-size="10" fill="'+ink+'">'+(sub||"2025")+'</text></svg>'}
+function sign(c,line,sub){return '<div style="width:236px"><div style="height:34px"></div><div style="border-top:1.5px solid '+line+'"></div><div style="margin-top:8px;font-size:15px;color:'+(c.dark||"#1B2238")+'">'+c.sig+'</div><div style="font-size:12.5px;color:'+sub+';margin-top:1px">'+c.title+'</div></div>'}
+function waveBg(stroke){var s='<svg class="wm" width="1280" height="905" style="left:0;top:0">';for(var y=24;y<905;y+=15){var off=(y/15)%2?12:0,d="M0 "+y;for(var x=0;x<1280;x+=24)d+=" Q"+(x+12-off)+" "+(y+5)+" "+(x+24)+" "+y;s+='<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="0.5"/>';}return s+"</svg>"}
+
+var TPL={
+"1":function(c){return '<div style="position:absolute;top:0;bottom:0;left:0;width:446px;background:#16204A;padding:66px 50px;display:flex;flex-direction:column;justify-content:space-between"><div>'+img(LOGOS.bf_lime,42)+'<div style="height:22px"></div>'+img(LOGOS.nu_white,36)+'</div><div style="align-self:center">'+seal("#C9F03A","#C9F03A","#EAF7C0")+'</div><div><div class="qr" data-d="#C9F03A" data-l="#16204A"></div><div class="mono" style="font-size:12px;color:#9FB0D6;margin-top:11px">№ '+c.id+'</div></div></div><div style="position:absolute;top:0;bottom:0;left:446px;right:0;padding:0 72px;display:flex;flex-direction:column;justify-content:center"><div class="eyebrow" style="font-size:14px;color:#9AA0AE">Certificate of participation</div><div class="serif" style="font-size:'+c.fsA+'px;color:#1B2238;font-weight:500;line-height:1.04;margin-top:20px">'+c.name+'</div><div style="width:78px;height:5px;background:#C9F03A;margin-top:22px;border-radius:3px"></div><div style="font-size:24px;color:#3C4566;margin-top:24px;line-height:1.4">'+c.phrase+'</div>'+(c.date?'<div style="font-size:16px;color:#9AA0AE;margin-top:11px">'+c.date+'</div>':'')+'<div style="margin-top:54px">'+sign(c,"#BFC4CE","#9AA0AE")+'</div></div>'},
+"2":function(c){return waveBg("rgba(27,42,82,.05)")+'<div style="position:absolute;inset:30px;border:2px solid #233158"></div><div style="position:absolute;inset:39px;border:1px solid #233158"></div><div style="position:absolute;inset:39px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:54px 96px"><div style="display:flex;gap:30px;align-items:center">'+img(LOGOS.nu_navy,44)+'<div style="width:1px;height:50px;background:#C6CBD4"></div>'+img(LOGOS.bf_navy,40)+'</div><div class="eyebrow" style="font-size:15px;color:#8A91A3;margin-top:34px">Сертификат об участии</div><div class="cor" style="font-size:23px;color:#6B7184;font-style:italic;margin-top:22px">настоящим удостоверяется, что</div><div class="serif" style="font-size:'+c.fsB+'px;color:#1B2238;font-weight:500;margin-top:8px">'+c.name+'</div><div style="width:110px;height:4px;background:#C9F03A;margin-top:18px;border-radius:3px"></div><div style="font-size:23px;color:#3C4566;margin-top:20px">'+c.phrase+'</div><div style="position:absolute;left:96px;right:96px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">'+sign(c,"#BFC4CE","#9AA0AE")+seal("#233158","#B8923F","#233158")+'<div style="text-align:right;width:236px"><div class="qr" data-d="#1B2238" data-l="#FBFBF8" style="margin-left:auto"></div><div class="mono" style="font-size:12px;color:#9AA0AE;margin-top:7px">№ '+c.id+'</div></div></div></div>'},
+"3":function(c){return '<div style="position:absolute;inset:30px;border:2px solid #233158"></div><div style="position:absolute;inset:38px;border:1px solid #B8923F"></div><div style="position:absolute;top:0;left:0;width:228px;height:228px;overflow:hidden"><div style="position:absolute;top:40px;left:-58px;width:280px;text-align:center;transform:rotate(-45deg);background:#C9F03A;color:#16204A;font-weight:700;font-size:14px;letter-spacing:.16em;padding:9px 0">PARTICIPANT</div></div><div style="position:absolute;inset:38px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:58px 100px">'+img(LOGOS.bf_navy,42)+'<div class="eyebrow" style="font-size:15px;color:#8A91A3;margin-top:32px">Сертификат об участии</div><div class="cor" style="font-size:'+c.fsB+'px;color:#1B2238;font-weight:600;margin-top:16px">'+c.name+'</div><div style="width:100px;height:1.5px;background:#B8923F;margin-top:16px"></div><div class="cor" style="font-size:25px;color:#3C4566;font-style:italic;margin-top:14px">'+c.phrase+'</div><div style="position:absolute;left:100px;right:100px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">'+sign(c,"#C2C7D0","#9AA0AE")+seal("#233158","#B8923F","#233158")+'<div style="text-align:right;width:236px"><div class="qr" data-d="#1B2238" data-l="#FBFAF6" style="margin-left:auto"></div><div class="mono" style="font-size:12px;color:#9AA0AE;margin-top:7px">№ '+c.id+'</div></div></div></div>'},
+"4":function(c){return '<img class="wm" src="'+LOGOS.bf_navy+'" style="height:720px;opacity:.045;right:-150px;top:50%;transform:translateY(-50%)"><div style="position:absolute;inset:0;padding:70px 84px;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center">'+img(LOGOS.nu_navy,44)+img(LOGOS.bf_navy,40)+'</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="eyebrow" style="font-size:15px;color:#9AA0AE">Certificate of participation</div><div class="serif" style="font-size:'+c.fsA+'px;color:#1B2238;font-weight:500;margin-top:18px">'+c.name+'</div><div style="width:90px;height:5px;background:#C9F03A;margin-top:22px;border-radius:3px"></div><div style="font-size:26px;color:#3C4566;margin-top:22px">'+c.phrase+'</div></div><div style="border-top:1px solid #E2E4DE;padding-top:20px;display:flex;justify-content:space-between;align-items:flex-end"><div style="display:flex;gap:48px"><div><div style="font-size:11px;color:#9AA0AE;letter-spacing:.1em;text-transform:uppercase">Дата</div><div style="font-size:16px;color:#1B2238;margin-top:5px">'+(c.date||"—")+'</div></div><div><div style="font-size:11px;color:#9AA0AE;letter-spacing:.1em;text-transform:uppercase">Подпись</div><div style="font-size:16px;color:#1B2238;margin-top:5px">'+c.sig+'</div></div><div><div style="font-size:11px;color:#9AA0AE;letter-spacing:.1em;text-transform:uppercase">Номер</div><div class="mono" style="font-size:14px;color:#1B2238;margin-top:6px">'+c.id+'</div></div></div><div style="display:flex;align-items:flex-end;gap:18px">'+seal("#233158","#C9F03A","#233158")+'<div class="qr" data-d="#1B2238" data-l="#FBFBF9"></div></div></div></div>'},
+"5":function(c){return '<div style="position:absolute;inset:40px;border:1px solid #E0E2DC"></div><div style="position:absolute;inset:40px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 110px"><div style="display:flex;gap:30px;align-items:center">'+img(LOGOS.nu_navy,46)+'<div style="width:1px;height:52px;background:#C6CBD4"></div>'+img(LOGOS.bf_navy,42)+'</div><div class="eyebrow" style="font-size:15px;color:#8A91A3;margin-top:40px">Certificate of participation</div><div class="serif" style="font-size:'+c.fsA+'px;color:#1B2238;font-weight:500;margin-top:24px">'+c.name+'</div><div style="width:104px;height:4px;background:#C9F03A;margin-top:22px;border-radius:3px"></div><div style="font-size:24px;color:#3C4566;margin-top:22px">'+c.phrase+'</div>'+(c.date?'<div style="font-size:16px;color:#9AA0AE;margin-top:11px">'+c.date+'</div>':'')+'<div style="position:absolute;left:110px;right:110px;bottom:58px;display:flex;justify-content:space-between;align-items:flex-end">'+sign(c,"#BFC4CE","#9AA0AE")+'<div style="display:flex;flex-direction:column;align-items:center;gap:9px">'+seal("#233158","#C9F03A","#233158")+'<div class="mono" style="font-size:11px;color:#9AA0AE">№ '+c.id+'</div></div><div style="width:236px;text-align:right"><div class="qr" data-d="#1B2238" data-l="#FBFBF9" style="margin-left:auto"></div></div></div></div>'},
+"6":function(c){return '<div style="position:absolute;inset:0;background-image:linear-gradient(#1A2750 1px,transparent 1px),linear-gradient(90deg,#1A2750 1px,transparent 1px);background-size:48px 48px;opacity:.5"></div><div style="position:absolute;inset:28px;border:1.5px solid #C9F03A"></div><div style="position:absolute;inset:28px;padding:56px 76px;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center">'+img(LOGOS.bf_lime,46)+img(LOGOS.nu_white,40)+'</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="eyebrow" style="font-size:15px;color:#C9F03A">Certificate of participation</div><div style="font-size:'+c.fsA+'px;color:#fff;font-weight:700;letter-spacing:-.02em;margin-top:18px">'+c.name+'</div><div style="width:90px;height:5px;background:#C9F03A;margin-top:20px;border-radius:3px"></div><div style="font-size:24px;color:#AEB6CC;margin-top:20px">'+c.phrase+(c.date?' · '+c.date:'')+'</div></div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="width:236px"><div style="height:34px"></div><div style="border-top:1.5px solid #39456A"></div><div style="margin-top:8px;font-size:15px;color:#EEF1F8">'+c.sig+'</div><div style="font-size:12.5px;color:#7E8AAE">'+c.title+'</div></div>'+seal("#C9F03A","#C9F03A","#EAF7C0")+'<div style="display:flex;align-items:flex-end;gap:16px"><div class="qr" data-d="#C9F03A" data-l="#0E1530"></div><div class="mono" style="background:#C9F03A;color:#0E1530;font-weight:700;font-size:14px;padding:8px 12px;border-radius:6px;align-self:center">№ '+c.id+'</div></div></div></div>'},
+"7":function(c){return '<div style="position:absolute;top:0;left:0;right:0;height:284px;background:#C9F03A;padding:50px 80px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:56px;font-weight:700;color:#16204A;line-height:.98">Certificate of<br>Participation</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:16px">'+img(LOGOS.nu_navy,40)+img(LOGOS.bf_navy,36)+'</div></div><div style="position:absolute;top:284px;left:0;right:0;bottom:0;padding:46px 80px;display:flex;flex-direction:column"><div class="eyebrow" style="font-size:14px;color:#9AA0AE">Сертификат об участии</div><div class="serif" style="font-size:'+c.fsB+'px;color:#1B2238;font-weight:500;margin-top:12px">'+c.name+'</div><div style="font-size:23px;color:#3C4566;margin-top:16px">'+c.phrase+(c.date?' · '+c.date:'')+'</div><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end">'+sign(c,"#BFC4CE","#9AA0AE")+seal("#233158","#C9F03A","#233158")+'<div style="text-align:right;width:236px"><div class="qr" data-d="#1B2238" data-l="#FBFBF9" style="margin-left:auto"></div><div class="mono" style="font-size:12px;color:#9AA0AE;margin-top:7px">№ '+c.id+'</div></div></div></div>'},
+"8":function(c){return '<div style="position:absolute;inset:0;background:#FBFBF9;clip-path:polygon(0 0,100% 0,100% 46%,0 64%)"></div><div style="position:absolute;top:54px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center">'+img(LOGOS.nu_navy,42)+img(LOGOS.bf_navy,38)+'</div><div style="position:absolute;left:80px;top:250px"><div class="eyebrow" style="font-size:14px;color:#5B6478">Certificate of participation</div><div style="font-size:'+c.fsA+'px;font-weight:700;color:#16204A;letter-spacing:-.02em;margin-top:14px">'+c.name+'</div></div><div style="position:absolute;left:80px;right:80px;top:472px;color:#fff"><div style="font-size:23px;color:#C9F03A">'+c.phrase+'</div>'+(c.date?'<div style="font-size:16px;color:#AEB6CC;margin-top:8px">'+c.date+'</div>':'')+'</div><div style="position:absolute;left:80px;right:80px;bottom:54px;display:flex;justify-content:space-between;align-items:flex-end"><div style="width:236px"><div style="height:30px"></div><div style="border-top:1.5px solid #39456A"></div><div style="margin-top:8px;font-size:15px;color:#EEF1F8">'+c.sig+'</div><div style="font-size:12.5px;color:#9AA3BD">'+c.title+'</div></div>'+seal("#C9F03A","#C9F03A","#EAF7C0")+'<div style="display:flex;align-items:flex-end;gap:14px"><div class="qr" data-d="#C9F03A" data-l="#16204A"></div><div class="mono" style="background:#C9F03A;color:#16204A;font-weight:700;font-size:14px;padding:7px 12px;border-radius:6px;align-self:center">№ '+c.id+'</div></div></div>'}
+};
+var DARKBG={"1":"#FBFBF9","2":"#FBFBF8","3":"#FBFAF6","4":"#FBFBF9","5":"#FBFBF9","6":"#0E1530","7":"#FBFBF9","8":"#16204A"};
+
+function fit(len,max,min){if(len<=16)return max;if(len>=36)return min;return Math.round(max-(max-min)*(len-16)/20)}
+function ctx(){var c={name:ST.name||"Имя Фамилия",phrase:ST.phrase||"за участие",date:ST.date,sig:ST.sig||"—",title:ST.title||"",id:ST.id||"—",url:urlFor(ST.id||"")};c.fsA=fit(c.name.length,78,40);c.fsB=fit(c.name.length,66,38);if(ST.theme==="6"||ST.theme==="8")c.dark="#fff";return c}
+function renderCert(node,c,theme){node.style.background=DARKBG[theme];node.innerHTML=TPL[theme](c);node.querySelectorAll(".qr").forEach(function(q){q.innerHTML="";try{new QRCode(q,{text:c.url,width:116,height:116,colorDark:q.dataset.d,colorLight:q.dataset.l,correctLevel:QRCode.CorrectLevel.M});}catch(e){}});}
+
+var cert=document.getElementById("cert"),pbox=document.getElementById("previewbox"),stagewrap=document.querySelector(".stagewrap");
+function fitPreview(){var w=stagewrap.clientWidth-60,h=stagewrap.clientHeight-60,s=Math.min(w/1280,h/905);cert.style.transform="scale("+s+")";pbox.style.width=(1280*s)+"px";pbox.style.height=(905*s)+"px";}
+function showPreview(){pbox.classList.add("swap");setTimeout(function(){renderCert(cert,ctx(),ST.theme);fitPreview();pbox.classList.remove("swap");},110);}
+
+var F={name:"f_name",phrase:"f_phrase",date:"f_date",sig:"f_sig",title:"f_title",id:"f_id"};
+function fillInputs(){for(var k in F)document.getElementById(F[k]).value=ST[k];}
+function bindInputs(){for(var k in F){(function(key){document.getElementById(F[key]).addEventListener("input",function(e){ST[key]=e.target.value;if(key==="id"){/*url derived on render*/}showPreview();});})(k);}}
+
+function buildList(filter){filter=(filter||"").toLowerCase().trim();var list=document.getElementById("list");list.innerHTML="";var shown=0;DATA.categories.forEach(function(cat){var g=document.createElement("div");var gh=document.createElement("div");gh.className="ghead";gh.textContent=cat.title;g.appendChild(gh);var any=false;cat.programs.forEach(function(prog){var m=prog.people.map(function(p,i){return{p:p,i:i}}).filter(function(o){return !filter||o.p.toLowerCase().indexOf(filter)>=0});if(!m.length)return;any=true;var ph=document.createElement("div");ph.className="phead";ph.innerHTML="<span>"+prog.name+"</span><span class='cnt'>"+prog.people.length+"</span>";g.appendChild(ph);m.forEach(function(o){shown++;var row=document.createElement("div");row.className="person";if(ST._p===o.p&&ST._prog===prog)row.classList.add("active");row.innerHTML="<span class='pi'>"+(o.i+1)+"</span><span>"+o.p+"</span>";row.onclick=function(){loadPerson(cat,prog,o.p,o.i,row)};g.appendChild(row);});});if(any)list.appendChild(g);});if(!shown){var e=document.createElement("div");e.className="empty-list";e.textContent="Никого не найдено";list.appendChild(e);}}
+function loadPerson(cat,prog,person,idx,row){ST.name=person;ST.phrase=prog.phrase+" «"+prog.name+"»";ST.date=prog.dateLong||"";ST.id=makeId(prog,idx);ST.sig=DATA.org.signerName||"Blockchain & Fintech Lab";ST.title=DATA.org.signerTitle||"Руководитель программы";ST._p=person;ST._prog=prog;document.querySelectorAll(".person.active").forEach(function(r){r.classList.remove("active")});if(row)row.classList.add("active");fillInputs();showPreview();}
+function recount(){var t=0,pr=0;DATA.categories.forEach(function(c){c.programs.forEach(function(p){t+=p.people.length;pr++})});document.getElementById("total").textContent=t;document.getElementById("progs").textContent=pr;return t;}
+
+async function snap(node,fmt){var opt={pixelRatio:2,width:1280,height:905,style:{transform:"none"}};if(fmt==="jpeg")return htmlToImage.toJpeg(node,Object.assign({quality:.95,backgroundColor:"#ffffff"},opt));return htmlToImage.toPng(node,opt);}
+function pngToPdf(u){var J=window.jspdf.jsPDF,pdf=new J({orientation:"landscape",unit:"pt",format:"a4"});pdf.addImage(u,"PNG",0,0,pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight());return pdf;}
+function dl(u,n){var a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();}
+var exNode=document.getElementById("exportStage");
+async function exportOne(){var c=ctx();renderCert(exNode,c,ST.theme);await document.fonts.ready;await wait(80);var nm=sani(c.name);if(FMT==="pdf"){var p=await snap(exNode,"png");pngToPdf(p).save(nm+".pdf");}else{var u=await snap(exNode,FMT);dl(u,nm+"."+FMT);}toast("Скачано: "+nm);}
+async function exportAll(){var total=recount();if(!total)return;overlay(true);var zip=new JSZip(),done=0;for(var ci=0;ci<DATA.categories.length;ci++){var cat=DATA.categories[ci];for(var pi=0;pi<cat.programs.length;pi++){var prog=cat.programs[pi];for(var k=0;k<prog.people.length;k++){var id=makeId(prog,k);var c={name:prog.people[k],phrase:prog.phrase+" «"+prog.name+"»",date:prog.dateLong||"",sig:DATA.org.signerName||"Blockchain & Fintech Lab",title:DATA.org.signerTitle||"Руководитель программы",id:id,url:urlFor(id)};c.fsA=fit(c.name.length,78,40);c.fsB=fit(c.name.length,66,38);if(ST.theme==="6"||ST.theme==="8")c.dark="#fff";renderCert(exNode,c,ST.theme);await document.fonts.ready;await wait(18);var folder=sani(cat.title)+"/"+sani(prog.name)+"/";if(FMT==="pdf"){var png=await snap(exNode,"png");zip.file(folder+sani(c.name)+".pdf",pngToPdf(png).output("arraybuffer"));}else{var u=await snap(exNode,FMT);zip.file(folder+sani(c.name)+"."+FMT,u.split(",")[1],{base64:true});}done++;progress(done,total);}}}var blob=await zip.generateAsync({type:"blob"});saveAs(blob,"Сертификаты_BFL_"+total+".zip");overlay(false);toast("Готово: "+total+" сертификатов");}
+
+function pick(row,keys){for(var k in row){var lk=k.toLowerCase();for(var i=0;i<keys.length;i++)if(lk.indexOf(keys[i])>=0)return row[k]}return ""}
+function codeFrom(n){return n.replace(/[^a-zA-Zа-яА-Я0-9]/g,"").toUpperCase().slice(0,4)||"PRG"}
+function ingest(rows){var add=0;rows.forEach(function(r){var person=String(pick(r,["фио","имя","name","участник"])).trim(),progName=String(pick(r,["программ","мероприят","курс","program","event"])).trim(),catTitle=String(pick(r,["категор","category","направлен"])).trim()||"Прочее",date=String(pick(r,["дата","date"])).trim();if(!person||!progName)return;var cat=DATA.categories.filter(function(c){return c.title.toLowerCase()===catTitle.toLowerCase()})[0];if(!cat){cat={title:catTitle,programs:[]};DATA.categories.push(cat);}var prog=cat.programs.filter(function(p){return p.name.toLowerCase()===progName.toLowerCase()})[0];if(!prog){prog={code:codeFrom(progName),name:progName,phrase:"за участие в программе",date:date,dateLong:date,year:(date.match(/\d{4}/)||["2025"])[0],people:[]};cat.programs.push(prog);}if(prog.people.indexOf(person)<0){prog.people.push(person);add++;}});return add;}
+
+var FMT="pdf";
+function overlay(on){document.getElementById("overlay").classList.toggle("on",on)}
+function progress(d,t){document.getElementById("barfill").style.width=(d/t*100)+"%";document.getElementById("barnum").textContent=d+" / "+t}
+var toastT;function toast(m){var el=document.getElementById("toast");el.textContent=m;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("on")},2600)}
+
+(function initThemes(){var box=document.getElementById("themes");THEMES.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.th=t[0];if(t[0]===ST.theme)b.classList.add("on");b.onclick=function(){document.querySelectorAll("#themes button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");ST.theme=t[0];showPreview();};box.appendChild(b);});})();
+document.querySelectorAll("#fmt button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#fmt button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");FMT=b.dataset.fmt;};});
+document.getElementById("btnOne").onclick=exportOne;
+document.getElementById("btnAll").onclick=exportAll;
+document.getElementById("btnClear").onclick=function(){ST.name="";ST.phrase="";ST.date="";ST.id="";ST._p=null;ST._prog=null;document.querySelectorAll(".person.active").forEach(function(r){r.classList.remove("active")});fillInputs();showPreview();document.getElementById("f_name").focus();};
+document.getElementById("btnExcel").onclick=function(){document.getElementById("excel").click()};
+document.getElementById("excel").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:""}),n=ingest(rows);recount();buildList(document.getElementById("search").value);toast(n?("Добавлено: "+n):"Новых записей не найдено");}catch(err){toast("Не удалось прочитать файл");}};rd.readAsArrayBuffer(f);e.target.value="";};
+document.getElementById("search").oninput=function(e){buildList(e.target.value)};
+window.addEventListener("resize",fitPreview);
+
+document.getElementById("brandLogo").src=LOGOS.bf_navy;
+recount();buildList("");bindInputs();
+var c0=DATA.categories[0].programs[0];
+document.fonts.ready.then(function(){loadPerson(DATA.categories[0],c0,c0.people[0],0,null);buildList("");});
+fitPreview();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка сертификата · Blockchain &amp; Fintech Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Space+Grotesk:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16204A;--ink:#1B2238;--ink2:#4A5266;--muted:#9AA0AE;--lime:#C9F03A;--line:#E6E8E2}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:#EFF1ED;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;padding:42px 44px;box-shadow:0 24px 60px rgba(20,28,46,.10)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.top img{height:34px}
+.badge{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;padding:7px 14px;border-radius:30px}
+.ok{background:rgba(201,240,58,.22);color:#3B5407}
+.no{background:#FBE9E9;color:#9A2D2D}
+.status{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.ring{width:58px;height:58px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ring svg{width:30px;height:30px;stroke:var(--lime);stroke-width:2.5;fill:none}
+.ring.no{background:#9A2D2D}.ring.no svg{stroke:#fff}
+.status h1{font-size:21px;font-weight:500}
+.status p{font-size:13.5px;color:var(--muted);margin-top:2px}
+.rows{border-top:1px solid var(--line);padding-top:20px}
+.row{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #F1F2EE}
+.row:last-child{border-bottom:none}
+.row .k{font-size:13px;color:var(--muted);flex:0 0 auto}
+.row .v{font-size:15px;color:var(--ink);text-align:right;font-weight:500}
+.row .v.name{font-family:'Fraunces',serif;font-size:20px;font-weight:500}
+.row .v.mono{font-family:'Space Mono';font-size:13px;font-weight:400;color:var(--ink2)}
+.foot{margin-top:24px;font-size:12px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="card" id="card">Проверка…</div>
+<script src="data.js"></script>
+<script>
+var id=(new URLSearchParams(location.search)).get("id")||"";
+var parts=id.split("-"), found=null;
+if(parts.length>=4){
+  var code=parts[1], nnn=parseInt(parts[parts.length-1],10)-1;
+  DATA.categories.forEach(function(cat){cat.programs.forEach(function(prog){
+    if(prog.code===code && prog.people[nnn]!=null){found={name:prog.people[nnn],cat:cat.title,prog:prog.name,date:prog.dateLong||"—",phrase:prog.phrase};}
+  });});
+}
+var L=window.LOGOS?'<img src="'+(LOGOS?LOGOS.nu_navy:"")+'">':'';
+function esc(s){return String(s).replace(/[<>&]/g,function(m){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[m]})}
+var card=document.getElementById("card");
+if(found){
+  card.innerHTML='<div class="top"><div class="badge ok">подтверждено</div></div>'
+  +'<div class="status"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><div><h1>Сертификат подлинный</h1><p>Запись найдена в реестре Blockchain &amp; Fintech Lab</p></div></div>'
+  +'<div class="rows">'
+  +'<div class="row"><span class="k">Участник</span><span class="v name">'+esc(found.name)+'</span></div>'
+  +'<div class="row"><span class="k">Программа</span><span class="v">'+esc(found.prog)+'</span></div>'
+  +'<div class="row"><span class="k">Категория</span><span class="v">'+esc(found.cat)+'</span></div>'
+  +'<div class="row"><span class="k">Дата</span><span class="v">'+esc(found.date)+'</span></div>'
+  +'<div class="row"><span class="k">Номер</span><span class="v mono">'+esc(id)+'</span></div>'
+  +'</div><div class="foot">Сертификат об участии. Подлинность подтверждается наличием номера в реестре программ Blockchain &amp; Fintech Lab при NU Impact Foundation.</div>';
+}else{
+  card.innerHTML='<div class="top"><div class="badge no">не найдено</div></div>'
+  +'<div class="status"><div class="ring no"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div><h1>Сертификат не найден</h1><p>Номер '+(id?('«'+esc(id)+'»'):'не указан')+' отсутствует в реестре</p></div></div>'
+  +'<div class="foot">Проверьте правильность номера. Если вы уверены в подлинности — свяжитесь с организаторами программы.</div>';
+}
+</script>
+</body>
+</html>
